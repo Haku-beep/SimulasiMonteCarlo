@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulasi Monte Carlo Foton di Kulit (dasar PPG)</title>
-<meta name="description" content="Simulasi Monte Carlo 2D perjalanan foton di kulit 3 lapis untuk memahami prinsip sensor reflectance PPG pada jam tangan.">
+<meta name="description" content="Simulasi Monte Carlo 2D perjalanan foton di kulit untuk memahami prinsip sensor reflectance PPG pada jam tangan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,8 +15,8 @@
   <div class="wrap">
     <p class="kicker">UAS Metode Monte Carlo</p>
     <h1>Perjalanan Foton di Kulit: dasar sensor PPG jam tangan</h1>
-    <p class="lead">Simulasi Monte Carlo 2D (random sampling + random walk). Atur parameter, jalankan, lalu lihat berapa foton yang terserap, lolos, atau tertangkap photodiode.</p>
-    <p class="note"><strong>Model ilustrasi, bukan data klinis.</strong> Geometri 2D sederhana dengan nilai optik representatif. Hanya tren kualitatif yang bermakna.</p>
+    <p class="lead">Simulasi Monte Carlo 2D dengan random sampling dan random walk. Atur parameter, jalankan, lalu lihat foton yang terserap, lolos, atau tertangkap photodiode.</p>
+    <p class="note"><strong>Model ilustrasi, bukan data klinis.</strong> Geometri 2D sederhana dengan nilai optik representatif.</p>
   </div>
 </header>
 
@@ -25,8 +28,8 @@
       <div class="controls">
         <h3>Bisa diubah</h3>
         <label class="ctl"><span>Jumlah foton <output id="nOut">100.000</output></span>
-          <input id="nRange" type="range" min="0" max="4" step="1" value="3" aria-describedby="nHelp">
-          <small id="nHelp">Makin banyak foton, hasil makin stabil (galat ∝ 1/√N).</small></label>
+          <input id="nRange" type="range" min="0" max="4" step="1" value="3">
+          <small>Makin banyak foton, hasil makin stabil.</small></label>
         <label class="ctl"><span>Jarak LED–photodiode ρ <output id="rhoOut">1,0 mm</output></span>
           <input id="rhoRange" type="range" min="0.5" max="3" step="0.25" value="1">
           <small>Berlaku langsung tanpa simulasi ulang.</small></label>
@@ -36,11 +39,8 @@
             <label><input type="radio" name="blood" value="normal" checked><span>Normal<br><small>μₐ = 2,5 cm⁻¹</small></span></label>
             <label><input type="radio" name="blood" value="tinggi"><span>Tinggi<br><small>μₐ = 4,5 cm⁻¹</small></span></label>
           </div>
-          <small>Hanya mengubah μₐ dermis. Berlaku langsung.</small></fieldset>
-        <div class="ctl seedrow"><label for="seed">Seed acak</label>
-          <input id="seed" type="number" value="42" min="0" step="1">
-          <button type="button" id="seedBtn" class="ghost">Acak seed</button>
-          <small>Default tetap (42) agar hasil bisa diulang. Coba ganti seed: hasil berfluktuasi sedikit, itulah sifat Monte Carlo.</small></div>
+          <small>Hanya mengubah μₐ dermis. Tekan "Jalankan simulasi" setelah mengganti.</small></fieldset>
+        <div class="fixed">Seed acak <span>511 (tetap)</span></div>
         <button type="button" id="runBtn" class="primary">Jalankan simulasi</button>
         <div class="progress" aria-hidden="true"><div id="bar"></div></div>
         <p id="status" role="status" aria-live="polite"></p>
@@ -48,19 +48,19 @@
       <div class="locked">
         <h3>Dikunci (tetap)</h3>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>Lapisan</th><th>Tebal</th><th>μₐ (cm⁻¹)</th><th>μₛ (cm⁻¹)</th><th>g</th></tr></thead>
+          <thead><tr><th>Lapisan</th><th>Tebal</th><th>μₐ (cm⁻¹)</th><th>μₛ (cm⁻¹)</th></tr></thead>
           <tbody>
-            <tr><td>Epidermis</td><td>0,10 mm</td><td>10</td><td>400</td><td>0,80</td></tr>
-            <tr><td>Dermis</td><td>1,20 mm</td><td id="muaDerm">2,5</td><td>250</td><td>0,80</td></tr>
-            <tr><td>Subkutis</td><td>2,00 mm</td><td>0,8</td><td>100</td><td>0,90</td></tr>
+            <tr><td>Epidermis</td><td>0,10 mm</td><td>10</td><td>80</td></tr>
+            <tr><td>Dermis</td><td>1,20 mm</td><td id="muaDerm">2,5</td><td>50</td></tr>
+            <tr><td>Subkutis</td><td>2,00 mm</td><td>0,8</td><td>10</td></tr>
           </tbody></table></div>
         <ul class="plain">
-          <li>Panjang gelombang: hijau (~530 nm), satu preset</li>
-          <li>Lebar LED dan photodiode: 0,4 mm; lebar medium 40 mm</li>
-          <li>Indeks bias dianggap seragam (tanpa pantulan Fresnel)</li>
-          <li>Jumlah lapisan: 3 (perluasan terkendali dari medium homogen)</li>
+          <li>Panjang gelombang: hijau (~530 nm)</li>
+          <li>Lebar LED dan photodiode: 0,4 mm</li>
+          <li>Hamburan ke segala arah dengan peluang sama (isotropik)</li>
+          <li>3 lapisan: perluasan dari medium homogen</li>
         </ul>
-        <p class="warn"><strong>Verifikasi sebelum masuk laporan:</strong> angka optik di atas adalah nilai representatif (orde besaran), bukan kutipan tabel baris-per-baris. Cocokkan dengan Jacques (2013) dan Setchfield dkk. (2023), lalu ubah di <code>js/engine.js</code>.</p>
+        <p class="warn"><strong>Verifikasi sebelum masuk laporan:</strong> angka μₐ dan μₛ adalah nilai representatif (orde besaran), bukan kutipan tabel. Cocokkan dengan Jacques (2013) dan Setchfield dkk. (2023), lalu ubah di <code>js/engine.js</code>.</p>
       </div>
     </div>
   </section>
@@ -69,24 +69,21 @@
   <section class="card" id="formulas">
     <h2>2. Rumus yang dipakai</h2>
     <div class="fgrid">
-      <article><h3>Hukum Beer–Lambert</h3>
-        <p class="eq">I(s) = I₀ e<sup>−μₜ s</sup> &nbsp;,&nbsp; μₜ = μₐ + μₛ</p>
-        <p>Intensitas cahaya meluruh secara eksponensial. μₜ adalah laju total foton mengalami interaksi per satuan panjang.</p></article>
-      <article><h3>Sampling panjang langkah</h3>
+      <article><h3>1. Koefisien interaksi total</h3>
+        <p class="eq">μₜ = μₐ + μₛ</p>
+        <p>μₐ koefisien absorpsi, μₛ koefisien hamburan. Makin besar μₜ, makin pendek jarak foton sebelum berinteraksi.</p></article>
+      <article><h3>2. Jarak langkah foton (random sampling)</h3>
         <p class="eq">s = − ln(ξ) / μₜ</p>
-        <p>ξ bilangan acak seragam (0,1). Ini <em>inverse transform sampling</em> dari Beer–Lambert: tiap foton mendapat langkah acak sebelum interaksi berikutnya.</p></article>
-      <article><h3>Absorpsi atau hamburan</h3>
-        <p class="eq">P<sub>serap</sub> = μₐ / μₜ &nbsp;,&nbsp; P<sub>hambur</sub> = 1 − P<sub>serap</sub></p>
-        <p>Bilangan acak kedua menentukan jenis interaksi. Foton yang diserap dihentikan; yang terhambur melanjutkan perjalanan.</p></article>
-      <article><h3>Sudut hamburan (Henyey–Greenstein)</h3>
-        <p class="eq">cos θ = [1 + g² − ((1 − g²)/(1 − g + 2gξ))²] / 2g</p>
-        <p>g adalah anisotropi: g = 0 hamburan ke segala arah, g → 1 hamburan hampir searah maju. Kulit sekitar 0,8–0,95, jadi foton perlu banyak hamburan sebelum arahnya berbalik.</p></article>
-      <article><h3>Random walk 2D</h3>
-        <p class="eq">x ← x + s sin α &nbsp;,&nbsp; z ← z + s cos α &nbsp;,&nbsp; α ← α ± θ</p>
-        <p>Posisi diperbarui tiap langkah. Pada 2D, sudut belok θ diberi tanda ± acak (penyederhanaan dari 3D). Di batas lapisan, foton pindah lapisan dengan μₜ yang baru.</p></article>
-      <article><h3>Estimasi Monte Carlo</h3>
-        <p class="eq">f&#770; = N<sub>det</sub> / N &nbsp;,&nbsp; σ ≈ √( f&#770;(1 − f&#770;) / N )</p>
-        <p>Foton terdeteksi bila keluar ke atas dalam jendela photodiode: |x − ρ| ≤ 0,2 mm. Ketidakpastian turun ∝ 1/√N.</p></article>
+        <p>ξ bilangan acak antara 0 dan 1. Rumus ini berasal dari peluang foton belum berinteraksi yang meluruh eksponensial terhadap jarak.</p></article>
+      <article><h3>3. Diserap atau terhambur (random sampling)</h3>
+        <p class="eq">P<sub>serap</sub> = μₐ / μₜ &nbsp;,&nbsp; P<sub>hambur</sub> = μₛ / μₜ</p>
+        <p>Bilangan acak kedua dibandingkan dengan P<sub>serap</sub>. Jika lebih kecil, foton diserap dan berhenti. Jika tidak, foton terhambur.</p></article>
+      <article><h3>4. Gerak foton (random walk)</h3>
+        <p class="eq">x ← x + s sin α &nbsp;,&nbsp; z ← z + s cos α</p>
+        <p>Foton berpindah sejauh s ke arah α. Setelah terhambur, arah baru dipilih acak: α = 2πξ.</p></article>
+      <article><h3>5. Foton terdeteksi photodiode</h3>
+        <p class="eq">|x − ρ| ≤ r<sub>d</sub></p>
+        <p>x posisi foton saat keluar ke atas, ρ posisi pusat photodiode, r<sub>d</sub> setengah lebar photodiode (0,2 mm).</p></article>
     </div>
   </section>
 
@@ -103,55 +100,39 @@
     <canvas id="scene" role="img" aria-label="Ilustrasi jam tangan di atas kulit tiga lapis dengan lintasan foton"></canvas>
     <div class="sceneFoot">
       <button type="button" id="replayBtn" class="ghost">↻ Putar ulang animasi</button>
-      <p class="small">Animasi memakai foton contoh yang dipilih agar setiap nasib terlihat (waktu skala logaritmik). Proporsi sebenarnya ada di bagian hasil. Gambar kapiler, pembuluh, dan sel lemak hanya hiasan visual.</p>
+      <p class="small">Animasi memakai foton contoh yang dipilih agar setiap nasib terlihat. Jumlah sebenarnya ada di bagian hasil. Gambar kapiler, pembuluh, dan sel lemak hanya hiasan visual.</p>
     </div>
   </section>
 
   <!-- 4. HASIL -->
   <section class="card" id="results">
-    <h2>4. Hasil</h2>
+    <h2>4. Hasil (jumlah foton)</h2>
     <p id="resHead" class="small"></p>
-    <div class="grid2">
-      <div>
-        <h3>Nasib akhir foton</h3>
-        <div id="fates" class="fates"></div>
-        <div id="metrics" class="metrics"></div>
-      </div>
-      <div>
-        <h3>Foton terserap per lapisan</h3>
-        <div id="layerAbs" class="fates"></div>
-        <p class="small">Epidermis (melanin) menyerap banyak walau tipis. Pada dermis, naiknya volume darah menaikkan bagian ini.</p>
-      </div>
-    </div>
-    <div class="grid2 charts">
-      <figure><canvas id="chRho" aria-label="Grafik foton terdeteksi terhadap jarak rho"></canvas>
-        <figcaption>Sinyal turun cepat saat ρ membesar (skala log). Titik putih = ρ saat ini, garis tegak = ±σ.</figcaption></figure>
-      <figure><canvas id="chDepth" aria-label="Grafik kedalaman rata-rata terhadap jarak rho"></canvas>
-        <figcaption>…tetapi foton yang terdeteksi menembus lebih dalam.</figcaption></figure>
-      <figure><canvas id="chBlood" aria-label="Grafik foton terdeteksi menurut volume darah"></canvas>
-        <figcaption>Lebih banyak darah → μₐ dermis naik → lebih sedikit cahaya kembali ke photodiode.</figcaption></figure>
-      <div class="interp"><h3>Tafsir singkat</h3>
-        <ul>
-          <li>Makin jauh ρ, foton harus menempuh jalur lebih panjang dan lebih banyak terserap, sehingga sinyal turun. Foton yang sampai pernah menjangkau jaringan lebih dalam.</li>
-          <li>Perubahan volume darah mengubah μₐ, lalu mengubah cahaya yang kembali. Inilah dasar fisika PPG.</li>
-          <li>Ini bukan sinyal PPG lengkap (tanpa AC/DC, denyut jantung, atau SpO₂) dan bukan validasi klinis.</li>
-        </ul></div>
-    </div>
+    <div class="tbl-wrap"><table class="cnt">
+      <thead><tr><th>Nasib akhir foton</th><th>Jumlah</th></tr></thead>
+      <tbody id="cnt"></tbody>
+    </table></div>
+    <h3 style="margin-top:18px">Coba amati</h3>
+    <ul class="plain">
+      <li>Geser ρ lebih jauh: jumlah foton terdeteksi berkurang.</li>
+      <li>Ganti volume darah ke "tinggi" lalu jalankan ulang: foton terserap di dermis bertambah dan yang terdeteksi berkurang.</li>
+      <li>Kurangi jumlah foton: angka lebih fluktuatif, karena hasil Monte Carlo bergantung pada banyaknya sampel.</li>
+    </ul>
   </section>
 
   <!-- 5. BATASAN & SUMBER -->
   <section class="card" id="refs">
     <h2>5. Batasan dan sumber</h2>
     <ul>
-      <li>Model 2D dengan sudut hamburan dari distribusi 3D; tanpa pantulan Fresnel, tanpa bobot foton, batas lapisan datar.</li>
-      <li>Tiga lapisan adalah perluasan terkendali dari asumsi medium homogen pada rencana awal.</li>
-      <li>Nilai μₐ, μₛ, g, dan tebal lapisan bersifat representatif dan harus diverifikasi ke sumber.</li>
+      <li>Model 2D, hamburan isotropik, tanpa pantulan Fresnel, tanpa bobot foton, batas lapisan datar.</li>
+      <li>Tiga lapisan adalah perluasan dari asumsi medium homogen pada rencana awal.</li>
+      <li>Nilai μₐ dan μₛ bersifat representatif dan harus diverifikasi ke sumber. μₛ dipakai sebagai koefisien hamburan efektif karena arah hamburan dibuat isotropik.</li>
+      <li>Bukan sinyal PPG lengkap (tanpa AC/DC, denyut jantung, atau SpO₂) dan bukan validasi klinis.</li>
     </ul>
     <h3>Pustaka</h3>
     <ol class="refs">
       <li>Jacques SL (2013). Optical properties of biological tissues: a review. <em>Phys. Med. Biol.</em> 58(11):R37–R61. doi:10.1088/0031-9155/58/11/R37</li>
       <li>Setchfield K, Gorman A, Simpson AHRW, Somekh MG, Wright AJ (2023). Relevance and utility of the in-vivo and ex-vivo optical properties of the skin reported in the literature: a review. <em>Biomed. Opt. Express</em> 14(7):3555.</li>
-      <li>Wang L, Jacques SL, Zheng L (1995). MCML: Monte Carlo modeling of light transport in multi-layered tissues. <em>Comput. Methods Programs Biomed.</em> 47(2):131–146.</li>
     </ol>
   </section>
 </main>
@@ -159,7 +140,6 @@
 
 <script src="js/engine.js"></script>
 <script src="js/scene.js"></script>
-<script src="js/charts.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
