@@ -81,7 +81,7 @@
     g.fillStyle = '#39e072'; g.fillRect(X(-0.2), Z(-0.2), 0.4 * S, 0.17 * S);
     g.fillStyle = '#5d7089'; g.fillRect(X(rho - 0.2), Z(-0.2), 0.4 * S, 0.17 * S);
     g.strokeStyle = '#cfe3f5'; g.strokeRect(X(rho - 0.2), Z(-0.2), 0.4 * S, 0.17 * S);
-    g.font = `${this.fs}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillStyle = '#c5f5d6';
+    g.font = `${this.fs}px Poppins,sans-serif`; g.textAlign = 'center'; g.fillStyle = '#c5f5d6';
     g.fillText('LED hijau', X(0), Z(-0.27)); g.fillStyle = '#d6e6f7'; g.fillText('Photodiode', X(rho), Z(-0.27));
     g.strokeStyle = '#e8edf2'; g.lineWidth = 1; g.beginPath();
     g.moveTo(X(0), Z(-0.43)); g.lineTo(X(rho), Z(-0.43)); g.stroke();
@@ -91,7 +91,7 @@
 
   Scene.prototype.drawLabels = function (g) {
     const L = this.layers, e = L[0].thick, d = L[1].thick;
-    g.font = `${this.fs}px system-ui,sans-serif`; g.textAlign = 'right';
+    g.font = `${this.fs}px Poppins,sans-serif`; g.textAlign = 'right';
     [['Epidermis (0,1 mm)', e / 2], ['Dermis (1,2 mm)', e + d / 2], ['Subkutis (lemak)', e + d + 0.4]].forEach(([t, z]) => {
       const tw = g.measureText(t).width + 12, x = this.w - 8;
       g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x - tw + 4, this.Z(z) - 11, tw, 22);
